@@ -7,7 +7,7 @@ test.describe('P2P Flow', () => {
     await page.waitForURL((url) => url.pathname === '/desk');
   });
 
-    test('P2P Full Flow', async ({ materialReqPage, rfqPage, sqPage, poPage, page }) => {
+    test('P2P Full Flow', async ({ materialReqPage, rfqPage, sqPage, poPage, prPage, piPage, page }) => {
         await test.step('Open the Material Request module and create a material request', async () => {
             await materialReqPage.materialRequestfromCommandBar();
             await materialReqPage.createMaterialRequest();
@@ -42,6 +42,23 @@ test.describe('P2P Flow', () => {
           await poPage.fillReqByDate();
           await poPage.clickSave();
           await poPage.clickSubmitThenConfirm();
+          await expect(page).toHaveURL(/\/purchase-order\/PO-\d+/, {timeout: 15000});
         });
+
+        await test.step('Convert PO to PR', async() =>{
+          await prPage.convertPOtoPR();
+          await prPage.itemVerification();
+          await prPage.clickSave();
+          await prPage.clickSubmit();
+          await expect(page).toHaveURL(/\/purchase-receipt\/PRC-\d+/, {timeout: 15000});
+        })
+
+        await test.step('Convert PR to PI', async() =>{
+          await piPage.createPIfromPR();
+          await piPage.fillSupplierInvoiceNo('12323');
+          await piPage.clickSave();
+          await piPage.clickSubmit();
+          await expect(page).toHaveURL(/\/purchase-invoice\/PI-\d+/, {timeout:15000});
+        })
     });
 });

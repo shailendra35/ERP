@@ -18,8 +18,9 @@ export class POPage{
         const formattedDate = `${yyyy}-${mm}-${dd}`;
 
         const datePicker = this.page.getByRole('application', { name: /Calendar/ });
-        await this.page.locator('.frappe-control[data-fieldname="required_by"] input').first().click();
-
+        //await this.page.locator('.frappe-control[data-fieldname="required_by"] input').first().click();
+        await this.page.locator('label').filter({hasText: 'Required By'});
+        await this.page.getByRole('textbox').nth(2).click();
         const adToggle = datePicker.getByRole('button', { name: 'AD', exact: true });
         if ((await adToggle.getAttribute('aria-pressed')) === 'false') {
             await adToggle.click();
@@ -41,7 +42,5 @@ export class POPage{
 
     async clickSubmitThenConfirm(){
         await this.page.getByRole('button',{name: 'Submit', exact: true}).click();
-        const confirm=this.page.getByRole('dialog');
-            await confirm.getByRole('button',{name:'Yes', exact: true}).click();
     }
 }

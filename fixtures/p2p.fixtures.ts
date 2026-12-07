@@ -4,6 +4,8 @@ import { MaterialReqPage } from '../pages/p2p/materialreq-page';
 import { RFQPage } from '../pages/p2p/rfq-page';
 import { SQPage } from '../pages/p2p/sq-page';
 import { POPage } from '../pages/p2p/po-page';
+import {PRPage} from '../pages/p2p/pr-page';
+import {PIPage} from '../pages/p2p/pi-page';
 
 
 type Pages = {
@@ -12,6 +14,8 @@ type Pages = {
   rfqPage: RFQPage;
   sqPage: SQPage;
   poPage: POPage;
+  prPage: PRPage;
+  piPage: PIPage;
 };
 
 export const test = base.extend<Pages>({
@@ -33,6 +37,14 @@ export const test = base.extend<Pages>({
 
   poPage: async({ page }, use) => {
     await use(new POPage(page));
+  },
+
+  prPage: async({ page }, use) => {
+    await use(new PRPage(page));
+  },
+
+  piPage: async({ page }, use) => {
+    await use(new PIPage(page));
   }
   
 });
