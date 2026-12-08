@@ -7,7 +7,7 @@ test.describe('P2P Flow', () => {
     await page.waitForURL((url) => url.pathname === '/desk');
   });
 
-    test('P2P Full Flow', async ({ materialReqPage, rfqPage, sqPage, poPage, prPage, piPage, page }) => {
+    test('P2P Full Flow', async ({ materialReqPage, rfqPage, sqPage, poPage, prPage, piPage, paymentPage, page }) => {
         await test.step('Open the Material Request module and create a material request', async () => {
             await materialReqPage.materialRequestfromCommandBar();
             await materialReqPage.createMaterialRequest();
@@ -59,6 +59,14 @@ test.describe('P2P Flow', () => {
           await piPage.clickSave();
           await piPage.clickSubmit();
           await expect(page).toHaveURL(/\/purchase-invoice\/PI-\d+/, {timeout:15000});
+        })
+
+        await test.step('Payment from PuchaseInvoice', async() =>{
+          await paymentPage.createPaymentfromPI();
+          await paymentPage.referenceNo('1723251');
+          await paymentPage.clickSave();
+          await paymentPage.clickSubmit();
+          await expect(page).toHaveURL(/\/payment-entry\/ACC-PAY-\d+/, {timeout: 15000});
         })
     });
 });

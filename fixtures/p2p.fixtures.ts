@@ -6,6 +6,7 @@ import { SQPage } from '../pages/p2p/sq-page';
 import { POPage } from '../pages/p2p/po-page';
 import {PRPage} from '../pages/p2p/pr-page';
 import {PIPage} from '../pages/p2p/pi-page';
+import {PaymentPage} from '../pages/p2p/payment-page';
 
 
 type Pages = {
@@ -16,6 +17,7 @@ type Pages = {
   poPage: POPage;
   prPage: PRPage;
   piPage: PIPage;
+  paymentPage: PaymentPage;
 };
 
 export const test = base.extend<Pages>({
@@ -45,6 +47,10 @@ export const test = base.extend<Pages>({
 
   piPage: async({ page }, use) => {
     await use(new PIPage(page));
+  },
+
+  paymentPage: async({ page }, use) => {
+    await use(new PaymentPage(page));
   }
   
 });

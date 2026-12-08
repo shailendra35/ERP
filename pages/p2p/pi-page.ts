@@ -1,5 +1,16 @@
 import {Page, Locator, expect} from '@playwright/test';
 
+//create a unique supplier invoice number for each payment transaction//
+function generateUniqueInvoiceNumber(): string {
+    const timestamp = Date.now(); // Get the current timestamp in milliseconds
+    const randomNum = Math.floor(Math.random() * 1000);
+    return `INV-${timestamp}-${randomNum}`;
+}
+
+type InvoiceData = {
+    SupplierInvoiceNo: string;
+};
+
 export class PIPage{
     constructor(public page: Page){}
 
@@ -9,8 +20,9 @@ export class PIPage{
     }
 
     async fillSupplierInvoiceNo(invoiceNO: string){
+        const uniqueInvoiceNo = generateUniqueInvoiceNumber();
         await this.page.getByRole('tabpanel', { name: 'Details' }).getByText('Supplier Invoice No').click();
-        await this.page.locator('form').filter({ hasText: 'Supplier Invoice No bill_no' }).getByRole('textbox').fill(invoiceNO);
+        await this.page.locator('form').filter({ hasText: 'Supplier Invoice No bill_no' }).getByRole('textbox').fill(uniqueInvoiceNo);
     }
 
     async clickSave(){
