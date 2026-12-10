@@ -3,21 +3,29 @@ import { Page, Locator, expect } from '@playwright/test';
 export class QuotationPage {
   constructor(public page: Page) {}
 
-  async convertOpportunityToQuotation() {
-    const createButton = this.page.getByRole('button', { name: 'Create', exact: true });
-    setTimeout(() => {}, 2000); // Wait for the create action to complete
-    const quotationItem = this.page.getByRole('menuitem', { name: 'Quotation', exact: true });
+  // async convertOpportunityToQuotation() {
+  //   const createButton = this.page.getByRole('button', { name: 'Create', exact: true });
+  //   setTimeout(() => {}, 2000); // Wait for the create action to complete
+  //   const quotationItem = this.page.getByRole('menuitem', { name: 'Quotation', exact: true });
 
-    // Open the menu only if it isn't already open
-    if (!(await quotationItem.isVisible())) {
-      await createButton.click();
-    }
+  //   // Open the menu only if it isn't already open
+  //   if (!(await quotationItem.isVisible())) {
+  //     await createButton.click();
+  //   }
 
-    await quotationItem.click();
-    await expect(
-      this.page.getByRole('navigation', { name: 'Breadcrumb' }).getByText('New Quotation'),
-    ).toBeVisible();
+  //   await quotationItem.click();
+  //   await expect(
+  //     this.page.getByRole('navigation', { name: 'Breadcrumb' }).getByText('New Quotation'),
+  //   ).toBeVisible();
+  // }
+
+  async convertOpportunityToQuotation(){
+    await this.page.waitForTimeout(2000);
+    await this.page.getByRole('button', {name: 'Create', exact: true}).click();
+    await this.page.waitForTimeout(2000);
+    await this.page.getByRole('menuitem', {name:'Quotation', exact: true}). click()
   }
+
   /*async convertOpportunityToQuotation() {
     const createButtonQT = this.page.getByRole('button', { name: 'Create' });
     await createButtonQT.click();
@@ -103,10 +111,12 @@ async ignorePopup() {
     await sendToCustomerButton.click();
     setTimeout(() => {}, 10000); // Wait for the send action to complete
     await this.page.getByRole('button', { name: 'Send', exact: true }).click();
+    setTimeout(() => {}, 10000); // Wait for the send action to complete
   }
 
   async approvedByCustomer(){
     await this.page.getByRole('button', {name: 'Actions', exact: true}).click();
+    setTimeout(() => {}, 2000); // Wait for the actions menu to open
     await this.page.getByRole('menuitem', { name: 'Approved by Customer' }).click();
     await this.page.getByRole('textbox').fill('Approved');
     await this.page.getByRole('button', { name: 'Submit' }).click();

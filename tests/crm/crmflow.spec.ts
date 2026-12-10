@@ -7,7 +7,7 @@ test.describe('CRM Flow', () => {
     await page.waitForURL((url) => url.pathname === '/desk');
   });
 
-  test('CRM Full Flow', async ({ crmPage, leadPage, opportunityPage, quotationPage, salesorderPage, salesinvoicePage, page }) => {
+  test('CRM Full Flow', async ({ crmPage, leadPage, opportunityPage, quotationPage, salesorderPage, salesinvoicePage, salespaymentPage, page }) => {
     await test.step('Open the Leads module and create a lead', async () => {
       await crmPage.openCRMFromCommandBar();
       await leadPage.openModule('lead');
@@ -56,7 +56,14 @@ test.describe('CRM Flow', () => {
       await salesinvoicePage.accountingDetails();
       await salesinvoicePage.clickSaveButton();
       await salesinvoicePage.clickSubmitButton();
-      await expect(page).toHaveURL(/\/sales-invoice\/SI-DWPL\d+/, { timeout: 15000 });
+      await expect(page).toHaveURL(/\/sales-invoice\/SI-DWPL-\d+/, { timeout: 15000 });
+    });
+
+    await test.step('Sales Payment Flow', async() =>{
+      await salespaymentPage.createPaymentfromSI();
+      await salespaymentPage.referenceNo('123123');
+      await salespaymentPage.clickSave();
+      await salespaymentPage.clickSubmit();
     });
 });
 

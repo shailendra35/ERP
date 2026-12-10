@@ -6,6 +6,8 @@ import { OpportunityPage } from '../pages/crm/opportunity-page';
 import { QuotationPage } from '../pages/crm/quotation-page';
 import { SalesOrderPage } from '../pages/crm/salesorder-page';
 import { SalesInvoicePage } from '../pages/crm/salesinvoice-page';
+import { SalesPaymentPage } from '../pages/crm/salespayment-page';
+import { ContractPage } from '../pages/crm/contract-page';
 
 
 
@@ -17,6 +19,8 @@ type Pages = {
   quotationPage: QuotationPage;
   salesorderPage: SalesOrderPage;
   salesinvoicePage: SalesInvoicePage;
+  salespaymentPage: SalesPaymentPage;
+  contractPage: ContractPage;
 };
 
 export const test = base.extend<Pages>({
@@ -42,6 +46,12 @@ export const test = base.extend<Pages>({
   },
   salesinvoicePage: async ({ page }, use) => {
     await use(new SalesInvoicePage(page));
+  },
+  salespaymentPage: async ({ page }, use) => {
+    await use (new SalesPaymentPage (page));
+  },
+  contractPage: async ({ page }, use) => {
+    await use (new ContractPage (page));
   }
 });
 

@@ -1,0 +1,45 @@
+import {Page, Locator, expect} from '@playwright/test'
+
+//create a unique reference number for each payment transaction//
+    function generateUniqueReferenceNumber(): string {
+        const timestamp = Date.now(); // Get the current timestamp in milliseconds
+        const randomNum = Math.floor(Math.random() * 1000);
+        return `PAY-${timestamp}-${randomNum}`;
+    }
+
+    type PaymentData = {
+        referenceNo: string;
+    };
+
+export class SalesPaymentPage{
+    constructor(public page: Page){}
+
+
+    async createPaymentfromSI(){
+        await this.page.getByRole('button', {name: 'Create', exact: true}).click();
+        await this.page.getByRole('menuitem', {name: 'Payment', exact: true}).click();
+
+    }
+
+      // Combine timestamp and random number to create a unique reference number
+    async referenceNo(referenceNo: string){
+        const uniqueReferenceNo = generateUniqueReferenceNumber();
+        await this.page.getByText('Cheque/Reference No').click();
+        //await this.page.getByRole('tabpanel', { name: 'Details' }).getByText('Cheque/Reference No').click();
+        //await this.page.locator('form').filter({ hasText: 'Cheque/Reference No reference_no' }).getByRole('textbox').fill(uniqueReferenceNo);
+        await this.page.locator('form').filter({ hasText: 'Cheque/Reference No' }).getByRole('textbox').fill(uniqueReferenceNo);
+    }
+
+    async clickSave(){
+        await this.page.getByRole('button', {name: 'Save', exact: true}).click();
+    }
+
+    async clickSubmit(){
+        await this.page.getByRole('button', {name:'Submit', exact: true}).click();
+        const confirm = this.page.getByRole('dialog');
+        await confirm.getByRole('button', {name:'Yes', exact: true}).click();
+    }
+
+    
+
+}
