@@ -123,4 +123,31 @@ export class LeadPage {
       await dialog.getByRole('button').first().click();
       await expect(dialog).toBeHidden();
     }
-}};
+  }
+
+  async mandatoryFields(){
+    await this.page.getByRole('button', {name: 'Save', exact: true}).click();
+    const dialog = this.page.getByRole('heading', {name: 'Missing Fields'});
+    await expect(dialog).toBeVisible();
+    await this.page.getByRole('button', {name:'Close'}).click();
+  }
+
+  async openItems(){
+    await this.page.getByRole('tab', {name: 'Items', exact: true}).click();
+    await this.page.getByRole('button',{name:'Add row', exact: true}).click();
+  }
+  
+  async itemFieldValidation(itemName: string, quantity: number){
+    const items = this.page.locator('[data-fieldname="items"]');
+    const row = items.locator('.grid-body .grid-row').last();
+    const itemInput = row.locator('input[data-fieldname="item_code"]');
+    await itemInput.fill(itemName);
+    await expect(this.page.getByRole('option', {name: itemName}). first()).toBeVisible();
+    await itemInput.press('Enter');
+    await expect(itemInput).toHaveValue(new RegExp(itemName));
+  
+    const qtyInput = row.locator('input[data-fieldname="qty"]');
+    const qtyStatic = row.locator('.grid-static-col[data-fieldname="qty"]');
+  }
+
+};

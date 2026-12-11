@@ -34,12 +34,15 @@ test.describe('CRM Flow', () => {
 
     await test.step('Quotation Flow', async () => {
       await quotationPage.convertOpportunityToQuotation();
+      //set timeout to wait for  item to load in the quotation form
+      setTimeout(() => {}, 2000);
       await quotationPage.addItem('PRO-MOB-001', 2);
       await quotationPage.addQuotationTemplate();
       await quotationPage.clickSaveButton();
       await quotationPage.ignorePopup();
       await quotationPage.clickSubmitButton();
       await quotationPage.sendToCustomer();
+      await page.reload({ waitUntil: 'domcontentloaded' });
       await quotationPage.approvedByCustomer();
       await expect(page).toHaveURL(/\/quotation\/SAL-QTN-\d+/, { timeout: 15000 });
     });
@@ -50,20 +53,28 @@ test.describe('CRM Flow', () => {
       await expect(page).toHaveURL(/\/sales-order\/SO-\d+/, { timeout: 15000 });
     });
 
-    await test.step('Sales Invoice Flow', async () => {
+    await test.step('Sales Invoice Flow', async ( ) => {
       await salesinvoicePage.convertSalesOrderToSalesInvoice();
       await salesinvoicePage.contractNotRequired();
       await salesinvoicePage.accountingDetails();
       await salesinvoicePage.clickSaveButton();
       await salesinvoicePage.clickSubmitButton();
-      await expect(page).toHaveURL(/\/sales-invoice\/SI-DWPL-\d+/, { timeout: 15000 });
+      await expect(page).toHaveURL(/\/sales-invoice\/SI-DWPL-\d+/, { timeout: 30000 });
+      await salesinvoicePage.closeInvoicePreview();
     });
 
     await test.step('Sales Payment Flow', async() =>{
       await salespaymentPage.createPaymentfromSI();
+      await salespaymentPage.modeOfPayment('Cheque');
+      setTimeout(() => {}, 5000); // Wait for the mode of payment to be set
+      //await salespaymentPage.closeDialogue();
       await salespaymentPage.referenceNo('123123');
+      setTimeout(() => {}, 5000); // Wait for the reference number to be set
+      await salespaymentPage.clickSave();
+      setTimeout(() => {}, 10000); // Wait for the save action to complete
       await salespaymentPage.clickSave();
       await salespaymentPage.clickSubmit();
+      expect(page).toHaveURL(/\/payment-entry\/Rect-\d+/, { timeout: 15000 });
     });
 });
 

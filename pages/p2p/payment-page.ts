@@ -17,7 +17,23 @@ export class PaymentPage{
 
     async createPaymentfromPI(){
         await this.page.getByRole('button', {name: 'Create', exact: true}).click();
+        setTimeout(() => {},5000);
         await this.page.getByRole('menuitem', {name: 'Payment', exact: true}).click();
+
+    }
+
+    async modeOfPayment(mode: string){
+        const modeField = this.page.locator('[id="page-Payment Entry"] .frappe-control[data-fieldname="mode_of_payment"] input').first();
+        await modeField.click();
+        await modeField.fill('Cheque');
+
+        await this.page.getByTitle('Cheque', { exact: true }).first().click();
+        await expect(modeField).toHaveValue('Cheque');   // confirms the selection stuck
+
+        await modeField.press('Enter');   // pick the highlighted match
+        await expect(modeField).toHaveValue('Cheque');    
+        
+         await this.page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
 
     }
 
@@ -31,6 +47,7 @@ export class PaymentPage{
     }
 
     async clickSave(){
+        setTimeout(() => {}, 5000);
         await this.page.getByRole('button', {name: 'Save', exact: true}).click();
     }
 

@@ -42,7 +42,24 @@ export class SalesInvoicePage {
 
     async clickSubmitButton() {
         await this.page.getByRole('button', { name: 'Submit' }).click();
-        setTimeout(() => {}, 2000); // Wait for the submission to process
+        //await this.page.getByRole('button', {name: 'Yes'}).click();
+        //setTimeout(() => {}, 30000); // Wait for the submission to process and generation of Invoice Preview
     }
 
+    // close invoice preview window
+    /*async closeInvoicePreviewWindow() {
+        const previewWindow = this.page.getByRole('heading', { name: 'Invoice Preview' });
+        await expect(previewWindow).toBeVisible(); // Ensure the preview window is visible
+        await this.page.getByRole('button', { name: 'Close' }).click();
+        await expect(previewWindow).not.toBeVisible(); // Ensure the preview window is closed
+    }*/
+    async closeInvoicePreview() {
+        const preview = this.page
+            .getByRole('dialog')
+            .filter({ has: this.page.getByRole('heading', { name: 'Invoice Preview' }) });
+
+        await expect(preview).toBeVisible();
+        await preview.getByRole('button', { name: 'Close' }).click();
+        await expect(preview).toBeHidden();
+}
 }

@@ -44,9 +44,12 @@ private async activateCell(row: Locator, fieldname: string) {
   return input;
 }
 
+
 async addItem(itemName: string, quantity: number) {
   const items = this.page.locator('[data-fieldname="items"]');
   await items.getByRole('button', { name: 'Add row', exact: true }).click();
+
+  setTimeout(() => {}, 2000); // Wait for the row to be added
 
   const row = items.locator('.grid-body .grid-row').last();
 
@@ -95,6 +98,7 @@ async ignorePopup() {
 
   async clickSaveButton() {
     await this.page.getByRole('button', { name: 'Save' }).click();
+    setTimeout(() => {}, 2000);
   }
 
   async clickSubmitButton() {
@@ -106,7 +110,7 @@ async ignorePopup() {
   async sendToCustomer(){
     const ActionsButton = this.page.getByRole('button', { name: 'Actions', exact: true });
     await ActionsButton.click();
-    setTimeout(() => {}, 2000); // Wait for the send action to complete
+    setTimeout(() => {}, 10000); // Wait for the send action to complete
     const sendToCustomerButton = this.page.getByRole('menuitem', { name: 'Send to Customer', exact: true });
     await sendToCustomerButton.click();
     setTimeout(() => {}, 10000); // Wait for the send action to complete
@@ -116,10 +120,11 @@ async ignorePopup() {
 
   async approvedByCustomer(){
     await this.page.getByRole('button', {name: 'Actions', exact: true}).click();
-    setTimeout(() => {}, 2000); // Wait for the actions menu to open
+    setTimeout(() => {}, 2500); // Wait for the actions menu to open
     await this.page.getByRole('menuitem', { name: 'Approved by Customer' }).click();
-    await this.page.getByRole('textbox').fill('Approved');
-    await this.page.getByRole('button', { name: 'Submit' }).click();
+    setTimeout(() => {}, 2500); // Wait for the approval action to complete
+    await this.page.getByRole('dialog').filter({ hasText: 'Approved by Customer' }).getByRole('textbox').fill('Approved');
+    await this.page.getByRole('dialog').filter({ hasText: 'Approved by Customer' }).getByRole('button', { name: 'Submit' }).click();
   }
 }
 

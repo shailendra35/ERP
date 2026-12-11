@@ -56,6 +56,8 @@ test.describe('P2P Flow', () => {
         await test.step('Convert PR to PI', async() =>{
           await piPage.createPIfromPR();
           await piPage.fillSupplierInvoiceNo('12323');
+          setTimeout(() => {}, 3000);
+          await piPage.clickSave();
           await piPage.clickSave();
           await piPage.clickSubmit();
           await expect(page).toHaveURL(/\/purchase-invoice\/PI-\d+/, {timeout:15000});
@@ -64,6 +66,7 @@ test.describe('P2P Flow', () => {
         await test.step('Payment from PuchaseInvoice', async() =>{
           await paymentPage.createPaymentfromPI();
           await paymentPage.referenceNo('12323');
+          await paymentPage.modeOfPayment('Cheque');
           await paymentPage.clickSave();
           await paymentPage.clickSubmit();
           await expect(page).toHaveURL(/\/payment-entry\/ACC-PAY-\d+/, {timeout: 15000});
