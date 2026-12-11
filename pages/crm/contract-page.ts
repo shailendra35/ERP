@@ -81,4 +81,10 @@ export class ContractPage {
     await this.page.getByRole('button', {name: 'Submit', exact: true}).click();
     await expect(this.page.getByText('Signed by Customer', {exact: true})).toBeVisible();
   }
+
+  async navigateBacktoQuotation(){
+    await this.page.locator('form').filter({ hasText: 'SAL-QTN-2026-' }).getByRole('link').click();
+    
+    
+  }
 };
