@@ -58,7 +58,6 @@ test.describe('P2P Flow', () => {
           await piPage.fillSupplierInvoiceNo('12323');
           setTimeout(() => {}, 3000);
           await piPage.clickSave();
-          await piPage.clickSave();
           await piPage.clickSubmit();
           await expect(page).toHaveURL(/\/purchase-invoice\/PI-\d+/, {timeout:15000});
         })

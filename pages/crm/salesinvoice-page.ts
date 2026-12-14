@@ -18,21 +18,43 @@ export class SalesInvoicePage {
         await this.page.getByRole('checkbox',{name: 'Is Contract Required'}).uncheck();
     }
 
-    async accountingDetails() {
-    await this.page.getByRole('tab', { name: 'More Info' }).click();
+    // if debit to fields is already set, do not change anything, else set it to Debtors - DWPL
+    async accountingDetails(account = 'Debtors - DWPL') {
+        await this.page.getByRole('tab', { name: 'More Info' }).click();
 
-    const debitTo = this.page.locator('input[data-fieldname="debit_to"]');
-    const section = this.page.getByText('Accounting Details', { exact: true });
+        const debitTo = this.page.locator('input[data-fieldname="debit_to"]');
+        const section = this.page.locator('.section-head', { hasText: 'Accounting Details' });
 
-    await expect(section).toBeVisible();                       // More Info panel has rendered
-    if (!(await debitTo.isVisible())) await section.click();   // expand only if collapsed
-    await expect(debitTo).toBeVisible();
+        await expect(section).toBeVisible();
+        if (!(await debitTo.isVisible())) await section.click();   // expand only if collapsed
+        await expect(debitTo).toBeVisible();
 
-    await debitTo.fill('Debtors - DWPL');
-    await expect(this.page.getByRole('option', { name: 'Debtors - DWPL' })).toBeVisible();
-    await debitTo.press('Enter');                               // pick the highlighted match
-    await expect(debitTo).toHaveValue('Debtors - DWPL');        // confirms the selection stuck
-    }
+  // ERPNext can auto-fill Debit To a moment after the customer is picked, so give it a short window
+        const alreadyFilled = await expect(debitTo)
+            .not.toHaveValue('', { timeout: 3000 })
+            .then(() => true, () => false);
+        if (alreadyFilled) return;                                  // already filled: do nothing
+
+        await debitTo.fill(account);
+        await this.page.getByRole('option', { name: account }).first().click();
+        await expect(debitTo).toHaveValue(account);                 // confirms the selection stuck
+}
+
+    // async accountingDetails() {
+    // await this.page.getByRole('tab', { name: 'More Info' }).click();
+
+    // const debitTo = this.page.locator('input[data-fieldname="debit_to"]');
+    // const section = this.page.getByText('Accounting Details', { exact: true });
+
+    // await expect(section).toBeVisible();                       // More Info panel has rendered
+    // if (!(await debitTo.isVisible())) await section.click();   // expand only if collapsed
+    // await expect(debitTo).toBeVisible();
+
+    // await debitTo.fill('Debtors - DWPL');
+    // await expect(this.page.getByRole('option', { name: 'Debtors - DWPL' })).toBeVisible();
+    // await debitTo.press('Enter');                               // pick the highlighted match
+    // await expect(debitTo).toHaveValue('Debtors - DWPL');        // confirms the selection stuck
+    // }
 
     async clickSaveButton(){
         await this.page.getByRole('button', { name: 'Save' }).click();

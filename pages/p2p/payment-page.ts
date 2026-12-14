@@ -32,8 +32,6 @@ export class PaymentPage{
 
         await modeField.press('Enter');   // pick the highlighted match
         await expect(modeField).toHaveValue('Cheque');    
-        
-         await this.page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
 
     }
 
