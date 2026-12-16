@@ -42,6 +42,7 @@ test.describe('CRM Flow', () => {
       await quotationPage.ignorePopup();
       await quotationPage.clickSubmitButton();
       await quotationPage.sendToCustomer();
+      await page.reload({ waitUntil: 'domcontentloaded'});
       await quotationPage.approvedByCustomer();
       await expect(page).toHaveURL(/\/quotation\/SAL-QTN-\d+/, { timeout: 15000 });
     });
@@ -81,7 +82,7 @@ test.describe('CRM Flow', () => {
       setTimeout(() => {}, 5000); // Wait for the mode of payment to be set
       //await salespaymentPage.closeDialogue();
       await salespaymentPage.referenceNo('123123');
-      await salespaymentPage.clickSave();
+      await salespaymentPage.saveUntilSubmitAppears();
       setTimeout(() => {}, 10000);
       await salespaymentPage.clickSubmit();
       expect(page).toHaveURL(/\/payment-entry\/Rect-\d+/, { timeout: 15000 });

@@ -7,7 +7,7 @@ import { QuotationPage } from '../pages/crm/quotation-page';
 import { SalesOrderPage } from '../pages/crm/salesorder-page';
 import { SalesInvoicePage } from '../pages/crm/salesinvoice-page';
 import { SalesPaymentPage } from '../pages/crm/salespayment-page';
-import { ContractPage } from '../pages/crm/contract-page';
+import { ContractPage } from '../pages/crm/contract-page';  
 
 
 
@@ -15,12 +15,20 @@ type Pages = {
   loginPage: LoginPage;
   crmPage: CRMPage;
   leadPage: LeadPage;
+  openLead: LeadInfo;
   opportunityPage: OpportunityPage;
   quotationPage: QuotationPage;
   salesorderPage: SalesOrderPage;
   salesinvoicePage: SalesInvoicePage;
   salespaymentPage: SalesPaymentPage;
   contractPage: ContractPage;
+};
+
+type LeadInfo = { id: string; email: string };
+
+type MyFixtures = {
+  leadPage: LeadPage;
+  openLead: LeadInfo;
 };
 
 export const test = base.extend<Pages>({
@@ -30,8 +38,23 @@ export const test = base.extend<Pages>({
   crmPage: async ({ page }, use) => {
     await use(new CRMPage(page));
   },
+
   leadPage: async ({ page }, use) => {
     await use(new LeadPage(page));
+  },
+
+  openLead: async ({ leadPage }, use) => {
+    await leadPage.gotoLeadPage();
+    await leadPage.clickAddLeadButton();
+    const { email } = await leadPage.createLead({
+                firstName: 'Test',
+                middleName: 'User',
+                lastName: 'Lead',
+                email: `testuser${Date.now()}@example.com`,
+                mobileNo: String(100_000 + (Date.now() % 900_000)),
+            });
+    const id = await leadPage.clickSaveButton();
+    await use({ id, email });
   },
 
   opportunityPage: async ({ page }, use) => {
@@ -52,7 +75,8 @@ export const test = base.extend<Pages>({
   },
   contractPage: async ({ page }, use) => {
     await use (new ContractPage (page));
-  }
+  },
+  
 });
 
 export { expect } from '@playwright/test';

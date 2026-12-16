@@ -69,9 +69,10 @@ test.describe('CRM Flow', () => {
       setTimeout(() => {}, 5000); // Wait for the mode of payment to be set
       //await salespaymentPage.closeDialogue();
       await salespaymentPage.referenceNo('123123');
-      setTimeout(() => {}, 5000); // Wait for the reference number to be set
+      // setTimeout(() => {}, 5000); // Wait for the reference number to be set
       setTimeout(() => {}, 10000); // Wait for the save action to complete
-      await salespaymentPage.clickSave();
+      //await salespaymentPage.clickSave();
+      await salespaymentPage.saveUntilSubmitAppears();
       await salespaymentPage.clickSubmit();
       expect(page).toHaveURL(/\/payment-entry\/Rect-\d+/, { timeout: 15000 });
     });

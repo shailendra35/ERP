@@ -53,6 +53,32 @@ export class SalesPaymentPage{
         await this.page.getByRole('button', {name: 'Save', exact: true}).click();
     }
 
+    async saveUntilSubmitAppears(attempts = 4) {
+        const saveButton = this.page.getByRole('button', { name: 'Save', exact: true });
+        const submitButton = this.page.getByRole('button', { name: 'Submit', exact: true });
+
+        // Wait until the page has rendered one of the two buttons
+        await expect(saveButton.or(submitButton)).toBeVisible();
+
+        for (let i = 1; i <= attempts; i++) {
+            if (await submitButton.isVisible()) return;       // already saved, nothing to click
+
+            if (await saveButton.isVisible()) {
+            await saveButton.click();
+            }
+
+            try {
+            await expect(submitButton).toBeVisible({ timeout: 5000 });
+            return;                                          // Submit appeared: stop retrying
+            } catch (error) {
+            if (await this.page.getByRole('dialog').isVisible()) {
+                throw new Error('A dialog is open (e.g. Missing Fields), so Save was not retried');
+            }
+            if (i === attempts) throw error;                 // out of attempts: fail loudly
+            }
+    }
+    }
+
     async clickSubmit(){
         await this.page.getByRole('button', {name:'Submit', exact: true}).click();
         const confirm = this.page.getByRole('dialog');

@@ -15,7 +15,7 @@ test.describe('P2P Flow', () => {
         });
 
         await test.step('Fill Material Request Form', async () => {
-            await materialReqPage.addRequiredByDate();
+            await materialReqPage.reqByDate();
             await materialReqPage.addItem('PRO-MOB-001', 2);
             await materialReqPage.clickSaveButton();
             await materialReqPage.clickSubmitButton();

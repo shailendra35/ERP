@@ -1,4 +1,5 @@
 import { Page, Locator, expect } from '@playwright/test';
+import { expectMissingFieldsStr, pickDate } from '../../helpers/erp';
 
 export class QuotationPage {
   constructor(public page: Page) {}
@@ -92,7 +93,7 @@ async ignorePopup() {
 }
 
   async addQuotationTemplate(){
-    this.page.locator('.frappe-control').filter({ hasText: 'Quotation Template' }).locator('input').fill('Dataworld Quotation Template');
+    await this.page.locator('.frappe-control').filter({ hasText: 'Quotation Template' }).locator('input').fill('Dataworld Quotation Template');
     await this.page.getByRole('option', { name: 'Dataworld Quotation Template' }).click();
   }
 
@@ -119,12 +120,112 @@ async ignorePopup() {
   }
 
   async approvedByCustomer(){
+    await this.page.reload();
     await this.page.getByRole('button', {name: 'Actions', exact: true}).click();
-    setTimeout(() => {}, 2500); // Wait for the actions menu to open
+    setTimeout(() => {}, 3500); // Wait for the actions menu to open
     await this.page.getByRole('menuitem', { name: 'Approved by Customer' }).click();
     setTimeout(() => {}, 2500); // Wait for the approval action to complete
     await this.page.getByRole('dialog').filter({ hasText: 'Approved by Customer' }).getByRole('textbox').fill('Approved');
     await this.page.getByRole('dialog').filter({ hasText: 'Approved by Customer' }).getByRole('button', { name: 'Submit' }).click();
+  }
+
+  async openQuotation(){
+    await this.page.locator('a').filter({ hasText: 'Search' }).click();
+    //await this.page.getByRole('button', { name: /search/i }).click();
+    await this.page.getByRole('combobox', { name: /search or type a command/i }).fill('Quotation');
+    await this.page.getByRole('link', { name: 'Quotation List', exact: true }).first().click();
+    setTimeout(() => {}, 5000);
+  }
+  async addQuotation(){
+    await this.page.getByRole('button', {name: 'Add Quotation', exact: true}).click();
+  }
+  async missingFieldError(){
+    const dialog = this.page.getByRole('heading', {name: 'Missing Fields'});
+    await this.page.getByRole('button', {name:'Close'}).click();
+  }
+
+  async dateValidation(){
+    const dateToday = new Date();
+    dateToday.setDate(dateToday.getDate()-10);
+    const yyyy = dateToday.getFullYear();
+    const mm = String(dateToday.getMonth()-1).padStart(2, '0');
+    const dd = String(dateToday.getDate()).padStart(2, '0');
+    const formattedDateToday = `${yyyy}-${mm}-${dd}`;
+
+    const datePicker = this.page.getByRole('application', {name: /Calendar/ });
+    await this.page.locator('[data-fieldname="date"] input').click();
+
+    const adToggle = datePicker.getByRole('button', { name: 'AD', exact: true });
+    if ((await adToggle.getAttribute('aria-pressed')) !== 'true') {
+      await adToggle.click();
+    }
+
+    const targetDate = datePicker.getByRole('gridcell', {
+      name: new RegExp(`AD ${formattedDateToday}`),
+    });
+    for (let month = 0; month > 3 && (await targetDate.count()) === 0; month--) {
+      await datePicker.getByRole('button', { name: 'Previous month' }).click();
+    }
+    await targetDate.click();}
+
+  async pastDate(){
+    await pickDate(this.page, 'transaction_date', -1);
+  }
+  async validDate(){
+    await pickDate( this.page, 'transaction_date', 0);
+  }
+
+  async pastTillDate(){
+    await pickDate(this.page, 'valid_till', -50);
+  }
+
+  async validTillDate(){
+    await pickDate( this.page, 'valid_till', 7);
+  }
+
+  async clearValidTillField(){
+    await this.page.getByRole('textbox').nth(1).click();
+    await this.page.getByRole('textbox').nth(1).fill('');
+    await this.page.getByText('Details Address & Contact').click();
+  }
+
+  async getLead( leadID: string){
+    //const form = this.page.locator('.form-layout');
+
+    // const quotationTo = this.page.getByRole('combobox').nth(2);
+    //this.page.locator('input[data-fieldname="quotation_to"]');
+    // if ((await quotationTo.inputValue()) !== 'Lead') {
+    //   await quotationTo.fill('Lead');
+    //   await this.page.getByRole('option', { name: 'Lead', exact: true }).click();
+    // }
+
+    const lead = this.page.getByRole('combobox').nth(2);  
+    // this.page.locator('input[data-fieldname="party_name"]').locator('input[data-doctype="Quotation"]');
+    await lead.click();
+    await lead.fill(leadID);
+    await this.page.getByRole('option', {name: leadID}).click();
+    await expect(lead).toHaveValue(leadID);
+    await this.page.getByText('Details Address & Contact').click();
+  }
+
+  async removeRow(){
+    await this.page.getByRole('checkbox').first().check();
+    await this.page.getByRole('button', {name: 'Delete Row'}).click();
+  }
+
+  async clearDateField(){
+    await this.page.getByRole('textbox').first().click();
+    await this.page.getByRole('textbox').first().fill('');
+    await this.page.getByText('Details Address & Contact').click();
+  }
+  async mandatoryFields(){
+    await expectMissingFieldsStr( this.page, [
+      'Lead',
+      'Item Code',
+      'Item Name',
+      'UOM',
+      'UOM Conversion Factor'
+    ]);
   }
 }
 

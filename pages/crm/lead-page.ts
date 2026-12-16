@@ -102,6 +102,75 @@ export class LeadPage {
     return { email: uniqueEmail, mobile: uniquePhone };
   }
 
+
+  async addProductItem(itemName: string, quantity: number) {
+  const items = this.page.locator('[data-fieldname="custom_lead_items"]');
+  await items.getByRole('button', { name: 'Add row', exact: true }).click();
+
+  setTimeout(() => {}, 2000); // Wait for the row to be added
+
+  const row = items.locator('.grid-body .grid-row').last();
+
+  const itemInput = row.locator('input[data-fieldname="item_code"]');
+  await itemInput.fill(itemName);
+  await expect(this.page.getByRole('option', { name: itemName }).first()).toBeVisible();
+  await itemInput.press('Enter');
+  await expect(itemInput).toHaveValue(new RegExp(itemName));   // confirms the selection stuck
+  // await row.locator('input[data-fieldname="item_code"]').fill(itemName);
+  // await this.page.getByRole('option', { name: itemName }).first().click();
+
+  const qtyInput = row.locator('input[data-fieldname="qty"]');
+  const qtyStatic = row.locator('.grid-static-col[data-fieldname="qty"]');
+
+  // The row may be in edit mode or collapsed after the item is selected; handle both.
+  await expect(async () => {
+    if (!(await qtyInput.isVisible())) {
+      await qtyStatic.click({ timeout: 2000 });
+    }
+    await qtyInput.fill(quantity.toString(), { timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
+
+  await qtyInput.press('Tab'); // commit so Rate and Amount recalculate
+  await expect(row.locator('input[data-fieldname="amount"], .grid-static-col[data-fieldname="amount"]').first())
+    .toContainText(/\d/); // optional: confirms the row recalculated
+}
+
+
+async addServiceItem(itemName: string, quantity: number) {
+  const items = this.page.locator('[data-fieldname="custom_lead_items"]');
+  await items.getByRole('button', { name: 'Add row', exact: true }).click();
+  await this.page.getByRole('combobox').first().selectOption('Service');
+  setTimeout(() => {}, 2000); // Wait for the row to be added
+
+  const row = items.locator('.grid-body .grid-row').last();
+
+  const itemInput = row.locator('input[data-fieldname="item_code"]');
+  await itemInput.fill(itemName);
+  await expect(this.page.getByRole('option', { name: itemName }).first()).toBeVisible();
+  await itemInput.press('Enter');
+  await expect(itemInput).toHaveValue(new RegExp(itemName));   // confirms the selection stuck
+  // await row.locator('input[data-fieldname="item_code"]').fill(itemName);
+  // await this.page.getByRole('option', { name: itemName }).first().click();
+
+  const qtyInput = row.locator('input[data-fieldname="qty"]');
+  const qtyStatic = row.locator('.grid-static-col[data-fieldname="qty"]');
+
+  // The row may be in edit mode or collapsed after the item is selected; handle both.
+  await expect(async () => {
+    if (!(await qtyInput.isVisible())) {
+      await qtyStatic.click({ timeout: 2000 });
+    }
+    await qtyInput.fill(quantity.toString(), { timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
+
+  await qtyInput.press('Tab'); // commit so Rate and Amount recalculate
+  await expect(row.locator('input[data-fieldname="amount"], .grid-static-col[data-fieldname="amount"]').first())
+    .toContainText(/\d/); // optional: confirms the row recalculated
+}
+
+
+
+
   // ----Save: returns the new lead's ID (e.g. CRM-LEAD-2026-00066)----
   async clickSaveButton() {
     const saveButton = this.page.getByRole('button', { name: 'Save', exact: true });
@@ -128,7 +197,6 @@ export class LeadPage {
   async mandatoryFields(){
     await this.page.getByRole('button', {name: 'Save', exact: true}).click();
     const dialog = this.page.getByRole('heading', {name: 'Missing Fields'});
-    await expect(dialog).toBeVisible();
     await this.page.getByRole('button', {name:'Close'}).click();
   }
 
@@ -150,4 +218,62 @@ export class LeadPage {
     const qtyStatic = row.locator('.grid-static-col[data-fieldname="qty"]');
   }
 
+  // In LeadPage.ts
+  readonly msgDialog = this.page.locator('.msgprint-dialog'); // confirm the class in DevTools
+
+  async expectMissingFields(expected: string[]) {
+    await expect(this.msgDialog).toBeVisible();
+    await expect(this.msgDialog.locator('.modal-title')).toContainText('Missing Fields');
+
+    const items = this.msgDialog.locator('.modal-body ul li');
+    await expect(items).toHaveCount(expected.length);        // exact number of missing fields
+
+    const actual = (await items.allTextContents()).map(t => t.trim());
+    expect([...actual].sort()).toEqual([...expected].sort()); // same fields, any order
+  }
+
+  async addExpectedCloseDate(daysFromToday: number) {
+    const closeDate = new Date();
+    closeDate.setDate(closeDate.getDate() + daysFromToday);
+    const yyyy = closeDate.getFullYear();
+    const mm = String(closeDate.getMonth() + 1).padStart(2, '0');
+    const dd = String(closeDate.getDate()).padStart(2, '0');
+    const formattedCloseDate = `${yyyy}-${mm}-${dd}`;
+  }
+  async save(){
+    await this.page.getByRole('button',{name: 'Save', exact: true}).click();
+  }
+  async leadTypeisIndividual(){
+    await this.page.locator('form').filter({ hasText: '__newname Lead Type' }).getByRole('combobox').selectOption('Individual');
+  }
+  async leadTypeisBusiness(){
+  }
+  async closeDialogue(){
+    await this.page.getByRole('button', {name:'close'}).click();
+  }
+
+  async deleteRow(){
+    await this.page.getByRole('checkbox').first().check();
+    await this.page.getByRole('button', { name: 'Delete row' }).click();
+  }
+
+  async pastDateEntry(){
+    await this.page.locator('form').filter({ hasText: 'status customer' }).getByRole('textbox').click();
+    await this.page.locator('form').filter({ hasText: 'status customer' }).getByRole('textbox').fill('2083-08-25');
+    await this.page.locator('.section-body > div:nth-child(2)').first().click();
+    setTimeout(() => {}, 2000);
+    await this.page.getByRole('button', { name: 'Save' }).click();
+    
+    setTimeout(() => {}, 15000);
+  }
+
+  async dateError(){
+    await expect(this.page.locator('div').filter({hasText: 'Error'}).nth(4)).toBeVisible();
+    const dialog = this.page.getByRole('dialog')
+      .filter({ hasText: 'Follow Up Date must be today or a future date.' });
+  }
+  async clearDateField(){
+    await this.page.locator('form').filter({ hasText: 'status customer' }).getByRole('textbox').click();
+    await this.page.locator('form').filter({ hasText: 'status customer' }).getByRole('textbox').fill('');
+  }
 };

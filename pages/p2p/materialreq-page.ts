@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Page, expect } from '@playwright/test';
+import { pickDate } from '../../helpers/erp';
 
 export class MaterialReqPage {
   constructor(public page: Page) {}
@@ -14,6 +15,10 @@ export class MaterialReqPage {
 
   async createMaterialRequest() {
     await this.page.getByRole('button', { name: 'Add Material Request', exact: true }).click();
+  }
+
+  async reqByDate(){
+    await pickDate( this.page, 'schedule_date', 30 );
   }
 
   async addRequiredByDate() {
