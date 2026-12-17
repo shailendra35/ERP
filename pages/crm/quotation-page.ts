@@ -1,5 +1,5 @@
 import { Page, Locator, expect } from '@playwright/test';
-import { expectMissingFieldsStr, pickDate } from '../../helpers/erp';
+import { expectMissingFieldsStr, expectMissingFieldsStr1, pickDate } from '../../helpers/erp';
 
 export class QuotationPage {
   constructor(public page: Page) {}
@@ -22,6 +22,7 @@ export class QuotationPage {
 
   async convertOpportunityToQuotation(){
     await this.page.waitForTimeout(2000);
+    await this.page.reload();
     await this.page.getByRole('button', {name: 'Create', exact: true}).click();
     await this.page.waitForTimeout(2000);
     await this.page.getByRole('menuitem', {name:'Quotation', exact: true}). click()
@@ -43,6 +44,20 @@ private async activateCell(row: Locator, fieldname: string) {
   }
   await expect(input).toBeVisible();
   return input;
+}
+
+async openWorkflowAction(name: string, timeout = 60_000) {
+  const actions = this.page.getByRole('button', { name: 'Actions', exact: true });
+  const item = this.page.getByRole('menuitem', { name, exact: true });
+
+  // Reload and open the menu until the action shows up (the state change may lag)
+  await expect(async () => {
+    await this.page.reload();
+    await actions.click({ timeout: 3000 });
+    await expect(item).toBeVisible({ timeout: 3000 });
+  }).toPass({ timeout, intervals: [2000, 3000, 5000] });
+
+  return item; // the menu is open and the item is visible
 }
 
 
@@ -108,27 +123,34 @@ async ignorePopup() {
     setTimeout(() => {}, 2000); // Wait for the submission to process 
   }
 
-  async sendToCustomer(){
-    const ActionsButton = this.page.getByRole('button', { name: 'Actions', exact: true });
-    await ActionsButton.click();
-    setTimeout(() => {}, 10000); // Wait for the send action to complete
-    const sendToCustomerButton = this.page.getByRole('menuitem', { name: 'Send to Customer', exact: true });
-    await sendToCustomerButton.click();
-    setTimeout(() => {}, 10000); // Wait for the send action to complete
-    await this.page.getByRole('button', { name: 'Send', exact: true }).click();
-    setTimeout(() => {}, 10000); // Wait for the send action to complete
-  }
+async sendToCustomer() {
+  await this.page.getByRole('button', { name: 'Actions', exact: true }).click();
+  await this.page.getByRole('menuitem', { name: 'Send to Customer', exact: true }).click();
 
-  async approvedByCustomer(){
-    await this.page.reload();
-    await this.page.getByRole('button', {name: 'Actions', exact: true}).click();
-    setTimeout(() => {}, 3500); // Wait for the actions menu to open
-    await this.page.getByRole('menuitem', { name: 'Approved by Customer' }).click();
-    setTimeout(() => {}, 2500); // Wait for the approval action to complete
-    await this.page.getByRole('dialog').filter({ hasText: 'Approved by Customer' }).getByRole('textbox').fill('Approved');
-    await this.page.getByRole('dialog').filter({ hasText: 'Approved by Customer' }).getByRole('button', { name: 'Submit' }).click();
-  }
+  const dialog = this.page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(dialog).toBeHidden();
+}
 
+async approvedByCustomer() {
+  const item = await this.openWorkflowAction('Approved by Customer');
+  await item.click();
+
+  const dialog = this.page.getByRole('dialog').filter({ hasText: 'Approved by Customer' });
+  await dialog.getByRole('textbox').fill('Approved');
+  await dialog.getByRole('button', { name: 'Submit' }).click();
+  await expect(dialog).toBeHidden();
+}
+
+async emptyRemarks() {
+  const item = await this.openWorkflowAction('Approved by Customer');
+  await item.click();
+
+  const dialog = this.page.getByRole('dialog').filter({ hasText: 'Approved by Customer' });
+  await dialog.getByRole('textbox').fill('');
+  await dialog.getByRole('button', { name: 'Submit' }).click();
+  await expectMissingFieldsStr1(this.page, ['Remarks']);
+}
   async openQuotation(){
     await this.page.locator('a').filter({ hasText: 'Search' }).click();
     //await this.page.getByRole('button', { name: /search/i }).click();
@@ -226,6 +248,9 @@ async ignorePopup() {
       'UOM',
       'UOM Conversion Factor'
     ]);
+  }
+  async convertLeadtoQuotation(){
+
   }
 }
 

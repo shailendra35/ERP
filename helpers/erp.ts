@@ -108,6 +108,33 @@ export async function expectMissingFieldsStr(
   }
 }
 
+export async function expectMissingFieldsStr1(
+  page: Page,
+  keywords: string[],
+  { strict = true, close = true } = {},
+) {
+  const dialog = page
+    .getByRole('dialog')
+    .filter({ has: page.getByRole('heading', { name: 'Missing Values Required' }) });
+  await expect(dialog).toBeVisible();
+
+  const items = dialog.getByRole('listitem');
+  await expect(items.first()).toBeVisible();               // the list has rendered
+
+  for (const word of keywords) {
+    await expect(items.filter({ hasText: word }).first()).toBeVisible();
+  }
+
+  if (strict) {
+    await expect(items).toHaveCount(keywords.length);      // nothing else is missing
+  }
+
+  if (close) {
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toBeHidden();
+  }
+}
+
 // export async function expectMessageDialog(
 //   page: Page,
 //   message: string | RegExp,

@@ -26,6 +26,7 @@ export default defineConfig({
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
     trace: 'on-first-retry',   // so slow steps show up in the trace
+    baseURL: process.env.BASE_URL ?? 'https://staging-dek.dataworld.com.np',
   },
   testDir: './tests',
   /* Run tests in files in parallel */

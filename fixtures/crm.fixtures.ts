@@ -16,6 +16,7 @@ type Pages = {
   crmPage: CRMPage;
   leadPage: LeadPage;
   openLead: LeadInfo;
+  openOpportunity: LeadInfo;
   opportunityPage: OpportunityPage;
   quotationPage: QuotationPage;
   salesorderPage: SalesOrderPage;
@@ -43,7 +44,7 @@ export const test = base.extend<Pages>({
     await use(new LeadPage(page));
   },
 
-  openLead: async ({ leadPage }, use) => {
+  openLead: async ({ leadPage, request }, use) => {
     await leadPage.gotoLeadPage();
     await leadPage.clickAddLeadButton();
     const { email } = await leadPage.createLead({
@@ -59,6 +60,15 @@ export const test = base.extend<Pages>({
 
   opportunityPage: async ({ page }, use) => {
     await use(new OpportunityPage(page));
+  },
+
+  // fixtures.ts
+  openOpportunity: async ({ openLead, opportunityPage, page }, use) => {
+    await page.goto(new URL(`/desk/lead/${openLead.id}`, process.env.BASE_URL).toString());
+    //wait or page to load
+    await page.waitForLoadState('networkidle');
+    await opportunityPage.validationLeadToOpportunity();
+    await use(openLead);
   },
 
   quotationPage: async ({ page }, use) => {
