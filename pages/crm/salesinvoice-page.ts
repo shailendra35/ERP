@@ -1,19 +1,30 @@
 import {Page, expect} from '@playwright/test';
-
+import {ignorePopup} from '../../helpers/erp';
 export class SalesInvoicePage {
   constructor(public page: Page) {}
+    async openSalesInvoicePagefromSearch(){
+        await this.page.getByRole('button', { name: /search/i }).click();
+        await this.page.getByRole('combobox', { name: /search or type a command/i }).fill('Sales Invoice');
+        await this.page.getByRole('link', { name: 'Sales Invoice List', exact: true }).first().click();
+        setTimeout(() => {}, 5000);
+    }
 
-    async convertSalesOrderToSalesInvoice() {
+     async clickAddSalesInvoice(){
+        await this.page.getByRole('button', {name:'Add Sales Invoice', exact:true}).click();
+        await ignorePopup(this.page);
+
+    }
+     async convertSalesOrderToSalesInvoice() {
         await this.page.getByRole('button', {name: 'Create', exact: true}).click();
         await this.page.getByRole('menuitem', { name: 'Sales Invoice' }).click();
         await this.page.getByRole('button', { name: 'No' }).click();
         await this.page.waitForTimeout(2000); // Wait for the action to complete
     }
-
+    
     async contractRequired() {
         await this.page.getByRole('checkbox',{name: 'Is Contract Required'}).check();
     }
-
+    
     async contractNotRequired() {
         await this.page.getByRole('checkbox',{name: 'Is Contract Required'}).uncheck();
     }

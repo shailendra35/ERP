@@ -8,6 +8,7 @@ import { SalesOrderPage } from '../pages/crm/salesorder-page';
 import { SalesInvoicePage } from '../pages/crm/salesinvoice-page';
 import { SalesPaymentPage } from '../pages/crm/salespayment-page';
 import { ContractPage } from '../pages/crm/contract-page';  
+import { DeliveryNotePage } from '../pages/crm/deliverynote-page';
 
 
 
@@ -19,10 +20,12 @@ type Pages = {
   openOpportunity: LeadInfo;
   opportunityPage: OpportunityPage;
   quotationPage: QuotationPage;
+  approvedQuotation: { id: string; leadId: string };
   salesorderPage: SalesOrderPage;
   salesinvoicePage: SalesInvoicePage;
   salespaymentPage: SalesPaymentPage;
   contractPage: ContractPage;
+  deliverynotePage: DeliveryNotePage;
 };
 
 type LeadInfo = { id: string; email: string };
@@ -74,6 +77,18 @@ export const test = base.extend<Pages>({
   quotationPage: async ({ page }, use) => {
     await use(new QuotationPage(page));
   },
+
+  approvedQuotation: async ({ openOpportunity, quotationPage, page }, use) => {
+  await quotationPage.convertOpportunityToQuotation();
+  await quotationPage.addItem('PRO-MOB-001', 2);
+  await quotationPage.clickSaveButton();
+  await quotationPage.clickSubmitButton();
+  await quotationPage.sendToCustomer();
+  await quotationPage.approvedByCustomer();
+  const id = page.url().split('/').pop()!;
+  await use({ id, leadId: openOpportunity.id });
+  },
+
   salesorderPage: async ({ page }, use) => {
     await use(new SalesOrderPage(page));
   },
@@ -86,7 +101,9 @@ export const test = base.extend<Pages>({
   contractPage: async ({ page }, use) => {
     await use (new ContractPage (page));
   },
-  
+  deliverynotePage: async({page}, use) =>{
+    await use (new DeliveryNotePage(page));
+  }
 });
 
 export { expect } from '@playwright/test';
